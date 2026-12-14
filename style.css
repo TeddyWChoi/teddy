@@ -1633,6 +1633,26 @@ a.note-card:hover {
   }
 }
 
+/* 모바일 2열: 가운데 정렬하면 화면 밖으로 삐져나와 가로 스크롤이 생김 → 열 방향 가장자리에 맞춤 */
+@media (max-width: 768px) {
+  .skills-grid .skill-card:nth-child(odd) .skill-card-preview {
+    left: 0;
+    right: auto;
+    transform: translate(0, 0.5rem);
+  }
+
+  .skills-grid .skill-card:nth-child(even) .skill-card-preview {
+    left: auto;
+    right: 0;
+    transform: translate(0, 0.5rem);
+  }
+
+  .skills-grid .skill-card:hover .skill-card-preview,
+  .skills-grid .skill-card:focus-visible .skill-card-preview {
+    transform: translate(0, 0);
+  }
+}
+
 .skill-icon {
   font-size: 2rem;
   margin-bottom: 0.75rem;
