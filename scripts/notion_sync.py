@@ -228,7 +228,11 @@ def main():
     raw = open(DATA_PATH, encoding="utf-8").read()
     json_part = raw.split("const NOTES_DATA = ", 1)[1].rstrip().rstrip(";")
     notes = json.loads(json_part)
-    existing_keys = {(n.get("cat", "acting"), n["date"]) for n in notes}
+    # 중복 판단: 노션 페이지 ID(nid)가 있는 노트는 ID로, 없는 옛 노트는 (분류, 날짜)로.
+    # 같은 날 수업 노트가 두 개(이론 + 실습)여도 둘 다 들어오도록.
+    norm = lambda pid: (pid or "").replace("-", "")
+    existing_nids = {norm(n["nid"]) for n in notes if n.get("nid")}
+    existing_keys = {(n.get("cat", "acting"), n["date"]) for n in notes if not n.get("nid")}
 
     added = []
     for page_id, cat in SOURCES:
@@ -242,6 +246,8 @@ def main():
             if not parsed:
                 continue
             note_date, title = parsed
+            if norm(block["id"]) in existing_nids:
+                continue
             if (cat, note_date) in existing_keys or (cat, note_date) in SKIP_ENTRIES:
                 continue
             print(f"새 노트 발견: [{cat}] {note_date} {title}")
@@ -256,10 +262,11 @@ def main():
                 "quote": extract_quote(body),
                 "body": body,
                 "cat": cat,
+                "nid": block["id"],
                 "auto": True,
             }
             added.append(entry)
-            existing_keys.add((cat, note_date))
+            existing_nids.add(norm(block["id"]))
 
     if not added:
         print("새 노트 없음 — 변경 사항이 없습니다.")
