@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
       hashtags: '#갈매기 #TheSeagull #체호프 #연극 #공연예정 #배우최테디',
       images: [
         { src: 'images/works/seagull/seagull_01.jpg', fit: 'contain' },
+        { src: 'images/works/seagull/seagull_02.jpg', pos: '46% center' },
       ],
     },
     {
